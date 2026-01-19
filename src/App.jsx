@@ -11,43 +11,49 @@ export default function App() {
   const [values, setValues] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/avif"];
-
 
   const canAnalyze = Boolean(image) && !loading;
 
-const detectTypeClient = (file) => {
-  const t = (file?.type || "").toLowerCase();
-  const name = (file?.name || "").toLowerCase();
+  const detectTypeClient = (file) => {
+    const t = (file?.type || "").toLowerCase();
+    const name = (file?.name || "").toLowerCase();
 
-  if (t === "image/jpeg" || name.endsWith(".jpg") || name.endsWith(".jpeg")) return "JPG";
-  if (t === "image/png" || name.endsWith(".png")) return "PNG";
-  if (t === "image/webp" || name.endsWith(".webp")) return "WebP";
-  if (t === "image/gif" || name.endsWith(".gif")) return "GIF";
-  if (t === "image/bmp" || t === "image/x-bmp" || name.endsWith(".bmp")) return "BMP";
-  if (t === "image/tiff" || name.endsWith(".tif") || name.endsWith(".tiff")) return "TIFF";
-  if (t === "image/x-icon" || t === "image/vnd.microsoft.icon" || name.endsWith(".ico")) return "ICO";
-  return "Not applicable";
-};
+    if (t === "image/jpeg" || name.endsWith(".jpg") || name.endsWith(".jpeg")) return "JPG";
+    if (t === "image/png" || name.endsWith(".png")) return "PNG";
+    if (t === "image/webp" || name.endsWith(".webp")) return "WebP";
+    if (t === "image/gif" || name.endsWith(".gif")) return "GIF";
+    if (t === "image/bmp" || t === "image/x-bmp" || name.endsWith(".bmp")) return "BMP";
+    if (t === "image/tiff" || name.endsWith(".tif") || name.endsWith(".tiff")) return "TIFF";
+    if (t === "image/x-icon" || t === "image/vnd.microsoft.icon" || name.endsWith(".ico")) return "ICO";
+    return "Not applicable";
+  };
 
-const onPickFile = (e) => {
-  const f = e.target.files?.[0];
-  if (!f) return;
+  const onPickFile = (e) => {
+    const f = e.target.files?.[0] || null;
+    if (!f) return;
 
-  setImage(f);
-  setFileName(f.name);
+    setImage(f);
+    setFileName(f.name);
 
-  // ✅ instant detection
-  const detected = detectTypeClient(f);
-  setValues((prev) => ({
-    ...(prev || {}),
-    output_format: detected,
-  }));
+    // ✅ instant detection
+    const detected = detectTypeClient(f);
+    setValues((prev) => ({
+      ...(prev || {}),
+      output_format: detected
+    }));
 
-  setError("");
-  setStep("upload");
-  e.target.value = "";
-};
+    setError("");
+    setStep("upload");
+  };
+
+  // ✅ NEW: clears image + filename + values
+  const onClearFile = () => {
+    setImage(null);
+    setFileName("");
+    setValues(null);
+    setError("");
+    setStep("upload");
+  };
 
   const onAnalyze = async () => {
     if (!image) return;
@@ -60,7 +66,7 @@ const onPickFile = (e) => {
 
       const res = await fetch(API_URL + "/api/analyze", {
         method: "POST",
-        body: fd,
+        body: fd
       });
 
       const json = await res.json();
@@ -84,6 +90,7 @@ const onPickFile = (e) => {
         {step === "upload" && (
           <ImageUpload
             onPickFile={onPickFile}
+            onClearFile={onClearFile}
             onAnalyze={onAnalyze}
             canAnalyze={canAnalyze}
             loading={loading}
